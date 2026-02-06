@@ -1,0 +1,175 @@
+/invictus-shop
+│
+├── index.html
+├── producto.html
+├── carrito.html
+├── cuenta.html
+│
+├── css/
+│   └── style.css
+│
+├── js/
+│   ├── app.js
+│   ├── carrito.js
+│   └── cuenta.js
+│
+└── assets/
+    └── gorras/
+    <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>INVICTUS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <h1>INVICTUS</h1>
+  <p>No se rinde. No se quiebra.</p>
+  <a href="producto.html" class="btn">Comprar ahora</a>
+</header>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gorra Invictus</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<h2>Gorra INVICTUS Black</h2>
+<p>$600 MXN</p>
+
+<div class="cantidad">
+  <button onclick="cambiarCantidad(-1)">−</button>
+  <span id="qty">1</span>
+  <button onclick="cambiarCantidad(1)">+</button>
+</div>
+
+<button class="btn" onclick="agregarCarrito()">Agregar al carrito</button>
+<a href="carrito.html" class="btn paypal">Pagar con PayPal</a>
+
+<script src="js/app.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Carrito</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<h2>Tu carrito</h2>
+<div id="carrito"></div>
+
+<div id="paypal-button-container"></div>
+
+<script src="https://www.paypal.com/sdk/js?client-id=TU_CLIENT_ID"></script>
+<script src="js/carrito.js"></script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cuenta</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<h2>Cuenta</h2>
+
+<button onclick="login()">Iniciar sesión</button>
+
+<div id="estado"></div>
+
+<script src="js/cuenta.js"></script>
+</body>
+</html>
+body {
+  background: black;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+button, .btn {
+  background: white;
+  color: black;
+  padding: 15px 25px;
+  margin: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.paypal {
+  background: gold;
+}
+
+.cantidad button {
+  width: 50px;
+}
+let cantidad = 1;
+
+function cambiarCantidad(n) {
+  cantidad = Math.max(1, cantidad + n);
+  document.getElementById("qty").innerText = cantidad;
+}
+
+function agregarCarrito() {
+  const producto = {
+    nombre: "Gorra INVICTUS Black",
+    precio: 600,
+    cantidad: cantidad
+  };
+
+  localStorage.setItem("carrito", JSON.stringify(producto));
+  alert("Gorra agregada al carrito 🧢");
+}
+let item = JSON.parse(localStorage.getItem("carrito"));
+let carritoDiv = document.getElementById("carrito");
+
+if (!item) {
+  carritoDiv.innerText = "Tu carrito está vacío";
+} else {
+  carritoDiv.innerText =
+    `${item.nombre} | Cantidad: ${item.cantidad}`;
+}
+
+paypal.Buttons({
+  createOrder: (data, actions) => {
+    return actions.order.create({
+      purchase_units: [{
+        amount: {
+          value: (item.precio * item.cantidad).toString()
+        }
+      }]
+    });
+  },
+  onApprove: (data, actions) => {
+    return actions.order.capture().then(() => {
+      alert("Pago completado 🔥 Gracias por comprar en INVICTUS");
+      localStorage.removeItem("carrito");
+    });
+  }
+}).render('#paypal-button-container');
+function login() {
+  localStorage.setItem("usuario", "invictus_user");
+  document.getElementById("estado").innerText =
+    "Sesión iniciada correctamente ✔️";
+}
